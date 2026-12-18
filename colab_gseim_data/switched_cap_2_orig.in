@@ -1,0 +1,69 @@
+title: switched capacitor converter
+
+begin_circuit
+   xelement type=clock_1_dual y1=g y2=gbar D=0.5 delta1=0.01u delta2=0.01u
++     f_hz=$f_hz
++     t0=0u
+   eelement name=Vs type=vsrc_dc p=A1 n=0 vdc=50
+
+   eelement name=s11 type=switch_1 x=g    p=A1  n=A1p r_off=10M r_on=0.1m
+   eelement name=s21 type=switch_1 x=gbar p=A1  n=B1  r_off=10M r_on=0.1m
+   eelement name=s31 type=switch_1 x=g    p=B1  n=0   r_off=10M r_on=0.1m
+   eelement name=c1  type=c               p=A1p n=B1p c=$C
+   eelement name=r1  type=r               p=B1p n=B1  r=$ESR
+
+   eelement name=s12 type=switch_1 x=g    p=A1  n=A2p r_off=10M r_on=0.1m
+   eelement name=s22 type=switch_1 x=gbar p=A1p n=B2  r_off=10M r_on=0.1m
+   eelement name=s32 type=switch_1 x=g    p=B2  n=0   r_off=10M r_on=0.1m
+   eelement name=c2  type=c               p=A2p n=B2p c=$C
+   eelement name=r2  type=r               p=B2p n=B2  r=$ESR
+
+   eelement name=s13 type=switch_1 x=g    p=A1  n=A3p r_off=10M r_on=0.1m
+   eelement name=s23 type=switch_1 x=gbar p=A2p n=B3  r_off=10M r_on=0.1m
+   eelement name=s33 type=switch_1 x=g    p=B3  n=0   r_off=10M r_on=0.1m
+   eelement name=c3  type=c               p=A3p n=B3p c=$C
+   eelement name=r3  type=r               p=B3p n=B3  r=$ESR
+
+   eelement name=s14 type=switch_1 x=gbar p=A3p n=C   r_off=10M r_on=0.1m
+   eelement name=c4  type=c               p=C   n=Cp  c=$C
+   eelement name=r4  type=r               p=Cp  n=0   r=$ESR
+   eelement name=RL  type=r               p=C   n=0   r=$RL
+
+   ref_node=0
+
+   outvar: v_c1=v_of_c1
+   outvar: v_c2=v_of_c2
+   outvar: v_c3=v_of_c3
+   outvar: v_c4=v_of_c4
+   outvar: g=xvar_of_g
+   outvar: gbar=xvar_of_gbar
+   outvar: Is=i_of_Vs
+   outvar: i_c1=i_of_c1
+   outvar: i_c2=i_of_c2
+   outvar: i_c3=i_of_c3
+   outvar: i_c4=i_of_c4
+end_circuit
+
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+
+   begin_output
+     filename=switched_cap_2.dat
+     variables: v_c1 v_c2 v_c3 v_c4 Is i_c1 i_c2 i_c3 i_c4
+   end_output
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-8
+   method: nr_spice_vntol=1.0e-6
+
+   method: t_start=0
+   method: delt=0.1u
+
+   method: ss_frequency=$f_hz
+   method: ss_period_mult_plot=2
+   method: ss_period_mult_compute=1
+   method: ss_delta_k=0.1
+end_solve
+end_cf

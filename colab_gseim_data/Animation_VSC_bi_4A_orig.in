@@ -1,0 +1,78 @@
+title: bidirectional voltage source converter
+begin_circuit
+   xelement type=pwl20  y=r n=2
++    t1=0
++    t2=40m
++    v1=0
++    v2=1
+   xelement type=const   y=x_dc1  k=$Vdc
+
+   xelement type=src_ac  y=x_ac1  f_hz=$f_hz a=$A_sin phi_deg=90
+   xelement type=mult_2  x1=x_dc1 x2=r y=x_dc
+   xelement type=mult_2  x1=x_ac1 x2=r y=x_ac
+
+   eelement name=VS1 type=vsrc_x   p=A  n=0  x_in=x_dc
+   eelement name=VS2 type=vsrc_x   p=C  n=D  x_in=x_ac
+
+#  eelement name=L   type=l        p=B  n=C  l=5m
+
+   eelement name=L   type=l        p=B  n=C1 l=$L
+   eelement name=R   type=r        p=C1 n=C  r=1u
+
+   eelement name=S1 type=igbt_1    p=A  n=B  r_on=1m r_off=10M x=g1
+   eelement name=D1 type=diode_r   n=A  p=B  r_on=1m r_off=10M
+   eelement name=S2 type=igbt_1    p=B  n=0  r_on=1m r_off=10M x=g2
+   eelement name=D2 type=diode_r   n=B  p=0  r_on=1m r_off=10M
+   eelement name=S3 type=igbt_1    p=A  n=D  r_on=1m r_off=10M x=g2
+   eelement name=D3 type=diode_r   n=A  p=D  r_on=1m r_off=10M
+   eelement name=S4 type=igbt_1    p=D  n=0  r_on=1m r_off=10M x=g1
+   eelement name=D4 type=diode_r   n=D  p=0  r_on=1m r_off=10M
+
+   xelement name=tri type=triangle_2 y=t frequency=10k
++     L1=-1 L2=1 t0=0 flag_frequency=1 flag_period=0
+   xelement name=sin type=src_ac y=s f_hz=$f_hz a=$M phi_deg=$phi
+
+   xelement name=cmpr type=cmpr_2_2 y_low=0 y_high=1 x1=s x2=t y1=g1 y2=g2
++     delt_min=0.01e-6 delt_nrml=1e-6
+
+   eelement name=vm1 type=voltmeter p=B n=D
+   ref_node=0
+
+   output skip_write_cctfile
+
+   outvar: v_inv=v_of_vm1
+   outvar: v_ac=v_of_VS2
+   outvar: IL=i_of_L
+   outvar: VL=v_of_L
+   outvar: Idc=i_of_VS1
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: s=xvar_of_s
+   outvar: t=xvar_of_t
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+#  method: algorithm_trns=trz
+   method: write_iter_n=50000
+   method: write_trns_progress=no
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+   method: t_end=100m
+
+   method: delt=1e-6
+   method: delt_min=0.01e-6
+
+   begin_output
+     control: out_tstart=80m
+     control: out_tend=100m
+     filename=VSI_bi_4A.dat
+     variables: IL v_inv v_ac VL
+   end_output
+end_solve
+end_cf

@@ -1,0 +1,108 @@
+title: induction motor driven by 3-phase VSI
+
+begin_circuit
+
+   eelement name=VS1  type=vsrc_dc  p=p  n=0  vdc=$Vdcby2
+   eelement name=VS2  type=vsrc_dc  p=0  n=m  vdc=$Vdcby2
+
+   eelement name=S1 type=igbt_1    p=p  n=a  r_on=0.1m r_off=10M x=g1
+   eelement name=D1 type=diode_r   n=p  p=a  r_on=0.1m r_off=10M
+   eelement name=S2 type=igbt_1    p=c  n=m  r_on=0.1m r_off=10M x=g2
+   eelement name=D2 type=diode_r   n=c  p=m  r_on=0.1m r_off=10M
+   eelement name=S3 type=igbt_1    p=p  n=b  r_on=0.1m r_off=10M x=g3
+   eelement name=D3 type=diode_r   n=p  p=b  r_on=0.1m r_off=10M
+   eelement name=S4 type=igbt_1    p=a  n=m  r_on=0.1m r_off=10M x=g4
+   eelement name=D4 type=diode_r   n=a  p=m  r_on=0.1m r_off=10M
+   eelement name=S5 type=igbt_1    p=p  n=c  r_on=0.1m r_off=10M x=g5
+   eelement name=D5 type=diode_r   n=p  p=c  r_on=0.1m r_off=10M
+   eelement name=S6 type=igbt_1    p=b  n=m  r_on=0.1m r_off=10M x=g6
+   eelement name=D6 type=diode_r   n=b  p=m  r_on=0.1m r_off=10M
+
+   eelement name=IM1 type=indmc1_e
++   wrm=wrm tl=tl a=a b=b c=c
++   rs=$Rs lls=$Lls lm=$Lm llr=$Llr rr=$Rr
++   j=$J poles=$Poles
+
+   xelement type=const y=tl k=$TL
+   xelement type=x_dummy x=wrm
+
+   xelement name=tri type=triangle_2 y=t frequency=$f_carrier
++     L1=-1 L2=1 t0=0 flag_frequency=1 flag_period=0
+
+   xelement name=SA type=src_ac y=sa f_hz=$f1 a=$m1 phi_deg=0
+   xelement name=SB type=src_ac y=sb f_hz=$f1 a=$m1 phi_deg=-120
+   xelement name=SC type=src_ac y=sc f_hz=$f1 a=$m1 phi_deg=-240
+
+   xelement name=cmpr type=cmpr_2_2 y_low=0 y_high=1 x1=sa x2=t y1=g1 y2=g4
++     delt_min=$dt_min delt_nrml=$dt_nrml
+   xelement name=cmpr type=cmpr_2_2 y_low=0 y_high=1 x1=sb x2=t y1=g3 y2=g6
++     delt_min=$dt_min delt_nrml=$dt_nrml
+   xelement name=cmpr type=cmpr_2_2 y_low=0 y_high=1 x1=sc x2=t y1=g5 y2=g2
++     delt_min=$dt_min delt_nrml=$dt_nrml
+
+   eelement name=vm_ab type=voltmeter p=a n=b
+   eelement name=vm_bc type=voltmeter p=b n=c
+   eelement name=vm_ca type=voltmeter p=c n=a
+
+   ref_node=0
+
+   outvar: ia=ia_of_IM1
+   outvar: ib=ib_of_IM1
+   outvar: ic=ic_of_IM1
+   outvar: tem=tem_of_IM1
+   outvar: wrm=wrm_of_IM1
+   outvar: ids=ids_of_IM1
+   outvar: idr=idr_of_IM1
+   outvar: iqs=iqs_of_IM1
+   outvar: iqr=iqr_of_IM1
+   outvar: sa=xvar_of_sa
+   outvar: sb=xvar_of_sb
+   outvar: sc=xvar_of_sc
+   outvar: t=xvar_of_t
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: g3=xvar_of_g3
+   outvar: g4=xvar_of_g4
+   outvar: g5=xvar_of_g5
+   outvar: g6=xvar_of_g6
+   outvar: Vab=v_of_vm_ab
+   outvar: Vbc=v_of_vm_bc
+   outvar: Vca=v_of_vm_ca
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=trz
+
+   begin_output
+     filename=indmc_1_1.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: ia ib ic tem wrm Vab Vbc Vca
+   end_output
+   begin_output
+     filename=indmc_1_2.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: sa sb sc t g1 g2 g3 g4 g5 g6
+   end_output
+   begin_output
+     filename=indmc_1_3.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: ids idr iqs iqr
+   end_output
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+   method: t_end=$Tend
+   method: itmax_trns=3000000
+
+   method: delt=$dt_nrml
+   method: delt_min=$dt_min
+   method: write_iter_n=100000
+end_solve
+end_cf

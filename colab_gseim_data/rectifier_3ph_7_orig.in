@@ -1,0 +1,64 @@
+title: rectifier 3-phase
+begin_circuit
+   eelement name=Vsa type=vsrc_ac p=a  n=n  f_hz=50 a=$A_sin phi_deg=0
+   eelement name=Vsb type=vsrc_ac p=b  n=n  f_hz=50 a=$A_sin phi_deg=-120
+   eelement name=Vsc type=vsrc_ac p=c  n=n  f_hz=50 a=$A_sin phi_deg=-240
+
+   eelement name=D1  type=diode_r p=a  n=p  r_on=0.1m r_off=10M
+   eelement name=D2  type=diode_r p=m  n=c  r_on=0.1m r_off=10M
+   eelement name=D3  type=diode_r p=b  n=p  r_on=0.1m r_off=10M
+   eelement name=D4  type=diode_r p=m  n=a  r_on=0.1m r_off=10M
+   eelement name=D5  type=diode_r p=c  n=p  r_on=0.1m r_off=10M
+   eelement name=D6  type=diode_r p=m  n=b  r_on=0.1m r_off=10M
+
+   eelement name=RL  type=r       p=p  n=p1 r=$R
+   eelement name=L   type=l       p=p1 n=p2 l=1
+   eelement name=Vdc type=vsrc_dc p=p2 n=m  vdc=$Vdc
+
+   eelement name=vm1 type=voltmeter p=p n=m
+
+   ref_node=m
+
+   outvar: v_o=v_of_vm1
+   outvar: v_L=v_of_L
+   outvar: ID1=i_of_D1
+   outvar: ID2=i_of_D2
+   outvar: ID3=i_of_D3
+   outvar: ID4=i_of_D4
+   outvar: ID5=i_of_D5
+   outvar: ID6=i_of_D6
+   outvar: ISa=i_of_Vsa
+   outvar: ISb=i_of_Vsb
+   outvar: ISc=i_of_Vsc
+   outvar: IRL=i_of_RL
+   outvar: P_RL=pwr_of_RL
+   outvar: P_Vdc=pwr_of_Vdc
+   outvar: P_Vsa=pwr_of_Vsa
+   outvar: P_Vsb=pwr_of_Vsb
+   outvar: P_Vsc=pwr_of_Vsc
+end_circuit
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+   method: ss_frequency=50
+   method: ss_period_mult_plot=2
+
+   method: delt=0.02m
+
+   begin_output
+     filename=rectifier_3ph_7_1.dat
+     variables: v_o v_L ID1 ID2 ID3 ID4 ID5 ID6 ISa ISb ISc IRL
+   end_output
+   begin_output
+     filename=rectifier_3ph_7_2.dat
+     variables: P_RL P_Vdc P_Vsa P_Vsb P_Vsc
+   end_output
+end_solve
+end_cf

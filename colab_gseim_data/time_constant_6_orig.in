@@ -1,0 +1,28 @@
+title: periodic steady state in RC circuit
+begin_circuit
+   eelement name=Vs type=vsrc_clock p=A n=0 
++     T1=0.6m  T2=0.4m  L1=5  L2=0  delta1=1u  delta2=1u
+   eelement name=R  type=r  p=A  n=B  r=1k
+   eelement name=C  type=c  p=B  n=0  c=$C
+
+   ref_node=0
+   outvar: I=i_of_R
+   outvar: VC=v_of_C
+   outvar: VS=v_of_Vs
+end_circuit
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: ss_period=1m
+   method: ss_period_mult_plot=2
+   method: ss_ndiv=500
+   method: t_start=0
+
+   begin_output
+     filename=time_constant_6.dat
+     variables: VS VC I
+   end_output
+end_solve
+end_cf

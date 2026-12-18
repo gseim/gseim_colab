@@ -1,0 +1,28 @@
+title: dc circuit analysis
+
+begin_circuit
+   eelement name=Vs1 type=vsrc_dc p=S1 n=0 vdc=5
+   eelement name=Vs2 type=vsrc_dc p=S2 n=0 vdc=3
+   eelement name=Vs3 type=vsrc_dc p=S3 n=0 vdc=$Vs3
+   eelement name=R1  type=r       p=S1 n=A r=1k
+   eelement name=R2  type=r       p=S2 n=A r=2k
+   eelement name=R3  type=r       p=S3 n=A r=4k
+
+   ref_node=0
+   outvar:
++    VA=nodev_of_A
++    IR1=i_of_R1
++    IR2=i_of_R2
++    IR3=i_of_R3
+end_circuit
+
+begin_solve
+   solve_type=dc
+   initial_sol initialize
+   begin_output
+      filename=dc_circuit_2.dat
+      variables: VA IR1 IR2 IR3
+   end_output
+end_solve
+
+end_cf

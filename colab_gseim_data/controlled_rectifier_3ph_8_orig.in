@@ -1,0 +1,111 @@
+title: controlled rectifier 3-phase
+begin_circuit
+   eelement name=Vsa type=vsrc_ac p=a n=n f_hz=50 a=$A_sin phi_deg=0
+   eelement name=Vsb type=vsrc_ac p=b n=n f_hz=50 a=$A_sin phi_deg=-120
+   eelement name=Vsc type=vsrc_ac p=c n=n f_hz=50 a=$A_sin phi_deg=-240
+
+   eelement name=T1 type=thyristor anode=a cathode=p r_on=0.1m r_off=10M g_in=g1
+   eelement name=T2 type=thyristor anode=m cathode=c r_on=0.1m r_off=10M g_in=g2
+   eelement name=T3 type=thyristor anode=b cathode=p r_on=0.1m r_off=10M g_in=g3
+   eelement name=T4 type=thyristor anode=m cathode=a r_on=0.1m r_off=10M g_in=g4
+   eelement name=T5 type=thyristor anode=c cathode=p r_on=0.1m r_off=10M g_in=g5
+   eelement name=T6 type=thyristor anode=m cathode=b r_on=0.1m r_off=10M g_in=g6
+
+#  T1 pulse is at alpha + 30 -> make beta=30 for T1
+
+   xelement name=clock1 type=clock_thyr y=g1 dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=$alpha beta=30
+   xelement name=clock2 type=clock_thyr y=g2 dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=$alpha beta=90
+   xelement name=clock3 type=clock_thyr y=g3 dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=$alpha beta=150
+   xelement name=clock4 type=clock_thyr y=g4 dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=$alpha beta=210
+   xelement name=clock5 type=clock_thyr y=g5 dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=$alpha beta=270
+   xelement name=clock6 type=clock_thyr y=g6 dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=$alpha beta=330
+
+   eelement name=IS type=isrc_dc p=m n=p idc=10
+
+   eelement name=vm_ab type=voltmeter p=a n=b
+   eelement name=vm_bc type=voltmeter p=b n=c
+   eelement name=vm_ca type=voltmeter p=c n=a
+   eelement name=vm_pm type=voltmeter p=p n=m
+
+   ref_node=n
+
+   outvar: v_o=v_of_vm_pm
+   outvar: IT1=i_of_T1
+   outvar: IT2=i_of_T2
+   outvar: IT3=i_of_T3
+   outvar: IT4=i_of_T4
+   outvar: IT5=i_of_T5
+   outvar: IT6=i_of_T6
+   outvar: VSa=v_of_Vsa
+   outvar: VSb=v_of_Vsb
+   outvar: VSc=v_of_Vsc
+   outvar: Vab=v_of_vm_ab
+   outvar: Vbc=v_of_vm_bc
+   outvar: Vca=v_of_vm_ca
+   outvar: ISa=i_of_Vsa
+   outvar: ISb=i_of_Vsb
+   outvar: ISc=i_of_Vsc
+   outvar: P_Vsa=pwr_of_Vsa
+   outvar: P_Vsb=pwr_of_Vsb
+   outvar: P_Vsc=pwr_of_Vsc
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: g3=xvar_of_g3
+   outvar: g4=xvar_of_g4
+   outvar: g5=xvar_of_g5
+   outvar: g6=xvar_of_g6
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=-20m
+   method: t_end=40m
+
+   method: delt=0.02m
+
+   begin_output
+     filename=controlled_rectifier_3ph_8_1.dat
+     control: out_tstart=0
+     variables: v_o Vab Vbc Vca
+   end_output
+   begin_output
+     filename=controlled_rectifier_3ph_8_2.dat
+     control: out_tstart=0
+     variables: IT1 IT2 IT3 IT4 IT5 IT6
+   end_output
+   begin_output
+     filename=controlled_rectifier_3ph_8_3.dat
+     control: out_tstart=0
+     variables: ISa ISb ISc P_Vsa P_Vsb P_Vsc VSa VSb VSc
+   end_output
+   begin_output
+     filename=controlled_rectifier_3ph_8_4.dat
+     control: out_tstart=0
+     variables: g1 g2 g3 g4 g5 g6
+   end_output
+end_solve
+end_cf

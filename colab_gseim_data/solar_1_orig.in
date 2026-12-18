@@ -1,0 +1,39 @@
+title: solar module I-V
+
+begin_circuit
+  eelement name=m1 type=solar_module_2
++   p=p n=n
++   g_rad=$g_rad
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
+
+  eelement name=r1 type=r p=p n=n r=10
+
+  ref_node=n
+  outvar:
++    r1=r_of_r1
++    v_p=nodev_of_p
++    i1=i_of_m1
++    p_module=p_of_m1
+end_circuit
+
+begin_solve
+   solve_type=dc
+   initial_sol=initialize
+   method: nr_check_spice=yes
+   method: vary_parm_init_always=yes
+
+   vary_parm r_of_r1 from 1m to 10k n_points=500 type=log
+
+   begin_output
+     filename=solar_1.dat
+     variables: r1 v_p i1 p_module
+   end_output
+end_solve
+end_cf

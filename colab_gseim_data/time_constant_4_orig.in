@@ -1,0 +1,50 @@
+title: time constant
+
+begin_circuit
+   eelement name=Vs1 type=vsrc_dc  p=A n=0 vdc=10
+   eelement name=R1  type=r        p=A n=B r=50
+   eelement name=Vs2 type=vsrc_dc  p=B n=C vdc=5
+   eelement name=R2  type=r        p=C n=0 r=100
+   eelement name=R3  type=r        p=C n=D r=20
+   eelement name=C   type=c        p=D n=0 c=$C
+
+   eelement name=S   type=switch_1 p=A n=C r_on=1u r_off=10M x=g1
+   xelement name=pwl type=pwl20 y=g1
++    n=2 
++    t1=0.0
++    t2=0.1u
++    v1=1
++    v2=0
+
+   ref_node=0
+   outvar:
++    IR2=i_of_R2
++    IC=i_of_C
++    VC=v_of_C
+end_circuit
+
+begin_solve
+   solve_type=dc
+   initial_sol=initialize
+   method: t_dc=-1u
+   method: nr_check_spice=yes
+   begin_output
+      filename=time_constant_4_1.dat
+      variables: IR2 IC VC
+   end_output
+end_solve
+
+begin_solve
+   solve_type=trns
+   initial_sol=previous
+   method: algorithm_trns=trz
+   method: t_start=0
+   method: t_end=0.5m
+   method: delt=1u
+   method: nr_check_spice=yes
+   begin_output
+      filename=time_constant_4_2.dat
+      variables: IR2 IC VC
+   end_output
+end_solve
+end_cf

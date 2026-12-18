@@ -1,0 +1,98 @@
+title: VSI 3-phase
+begin_circuit
+   eelement name=VS  type=vsrc_dc p=p  n=m  vdc=$Vdc
+
+   eelement name=S1 type=igbt_1   p=p  n=a  r_on=0.1m r_off=10M x=g1
+   eelement name=D1 type=diode_r  n=p  p=a  r_on=0.1m r_off=10M
+   eelement name=S2 type=igbt_1   p=c  n=m  r_on=0.1m r_off=10M x=g2
+   eelement name=D2 type=diode_r  n=c  p=m  r_on=0.1m r_off=10M
+   eelement name=S3 type=igbt_1   p=p  n=b  r_on=0.1m r_off=10M x=g3
+   eelement name=D3 type=diode_r  n=p  p=b  r_on=0.1m r_off=10M
+   eelement name=S4 type=igbt_1   p=a  n=m  r_on=0.1m r_off=10M x=g4
+   eelement name=D4 type=diode_r  n=a  p=m  r_on=0.1m r_off=10M
+   eelement name=S5 type=igbt_1   p=p  n=c  r_on=0.1m r_off=10M x=g5
+   eelement name=D5 type=diode_r  n=p  p=c  r_on=0.1m r_off=10M
+   eelement name=S6 type=igbt_1   p=b  n=m  r_on=0.1m r_off=10M x=g6
+   eelement name=D6 type=diode_r  n=b  p=m  r_on=0.1m r_off=10M
+
+   eelement name=ISa type=isrc_x p=n n=a x_in=x_a
+   eelement name=ISb type=isrc_x p=n n=b x_in=x_b
+   eelement name=ISc type=isrc_x p=n n=c x_in=x_c
+
+#  large resistors to avoid singular matrix:
+   eelement type=r p=n n=a r=10M
+   eelement type=r p=n n=b r=10M
+   eelement type=r p=n n=c r=10M
+
+   xelement name=Xa type=src_ac y=x_a a=2.0 f_hz=50 phi_deg=-60
+   xelement name=Xb type=src_ac y=x_b a=2.0 f_hz=50 phi_deg=-180
+   xelement name=Xc type=src_ac y=x_c a=2.0 f_hz=50 phi_deg=-300
+
+   xelement name=cl1 type=clock_3ph y=g1 frequency=$f_clock
++     index1=1 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl2 type=clock_3ph y=g2 frequency=$f_clock
++     index1=2 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl3 type=clock_3ph y=g3 frequency=$f_clock
++     index1=3 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl4 type=clock_3ph y=g4 frequency=$f_clock
++     index1=4 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl5 type=clock_3ph y=g5 frequency=$f_clock
++     index1=5 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl6 type=clock_3ph y=g6 frequency=$f_clock
++     index1=6 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+
+   eelement name=vm_ab type=voltmeter p=a n=b
+   eelement name=vm_bc type=voltmeter p=b n=c
+   eelement name=vm_ca type=voltmeter p=c n=a
+
+   eelement name=vm_an type=voltmeter p=a n=n
+   eelement name=vm_bn type=voltmeter p=b n=n
+   eelement name=vm_cn type=voltmeter p=c n=n
+
+   ref_node=m
+
+   outvar: v_ab=v_of_vm_ab
+   outvar: v_bc=v_of_vm_bc
+   outvar: v_ca=v_of_vm_ca
+   outvar: v_an=v_of_vm_an
+   outvar: v_bn=v_of_vm_bn
+   outvar: v_cn=v_of_vm_cn
+   outvar: IS=i_of_VS
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: g3=xvar_of_g3
+   outvar: g4=xvar_of_g4
+   outvar: g5=xvar_of_g5
+   outvar: g6=xvar_of_g6
+   outvar: IS1=i_of_S1
+   outvar: ID1=i_of_D1
+   outvar: i_a=i_of_ISa
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+   method: t_end=40m
+
+   method: delt=0.02m
+
+   begin_output
+     filename=VSI_3ph_8_1.dat
+     variables: g1 g2 g3 g4 g5 g6
+   end_output
+   begin_output
+     filename=VSI_3ph_8_2.dat
+     variables: v_ab v_bc v_ca v_an v_bn v_cn
+   end_output
+   begin_output
+     filename=VSI_3ph_8_3.dat
+     variables: IS1 ID1 i_a
+   end_output
+end_solve
+end_cf

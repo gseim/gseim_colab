@@ -1,0 +1,78 @@
+title: push-pull converter
+
+begin_circuit
+   xelement name=ramp1 type=pwl20 y=r n=2 
++    t1=0
++    t2=100u
++    v1=0
++    v2=$Vdc
+
+   eelement name=Vs  type=vsrc_x   p=A  n=0   x_in=r
+
+   eelement name=S1  type=switch_1 p=B  n=0   x=g1  r_on=1m r_off=1M
+   eelement name=S2  type=switch_1 p=C  n=0   x=g2  r_on=1m r_off=1M
+
+   eelement type=xfmr_level0_1ph_1_2
++    s1_p=B  s1_n=A  s2_p=A  s2_n=C
++    p_p=D  p_n=E
++    p_turns=$Ns s1_turns=$Np s2_turns=$Np
+
+   eelement name=Lm  type=l       p=D  n=E  l=5m
+
+   eelement name=D1  type=diode_r p=0  n=E  r_on=1m r_off=1M
+   eelement name=D2  type=diode_r p=0  n=D  r_on=1m r_off=1M
+
+   eelement name=L1  type=l       p=D  n=F  l=$L
+   eelement name=L2  type=l       p=E  n=F  l=$L
+   eelement name=R   type=r       p=F  n=0  r=$R
+   eelement name=C   type=c       p=F  n=0  c=$C
+
+   xelement type=clock y=g1
++    T1=4u T2=16u L1=1 L2=0 t0=0
++    delta1=0.02u delta2=0.02u
+   xelement type=clock y=g2
++    T1=4u T2=16u L1=1 L2=0 t0=10u
++    delta1=0.02u delta2=0.02u
+
+   ref_node=0
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: IL1=i_of_L1
+   outvar: IL2=i_of_L2
+   outvar: ILm=i_of_Lm
+   outvar: ID1=i_of_D1
+   outvar: ID2=i_of_D2
+   outvar: VD1=v_of_D1
+   outvar: VD2=v_of_D2
+   outvar: IS1=i_of_S1
+   outvar: IS2=i_of_S2
+   outvar: VS1=v_of_S1
+   outvar: VS2=v_of_S2
+   outvar: v_out=v_of_R
+end_circuit
+
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+   method: nr_check_spice=yes
+
+   method: t_start=0
+   method: t_end=$Tend
+   method: delt=0.1u
+   method: write_iter_n=10000
+
+   begin_output
+     filename=push_pull_2_1.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: v_out IL1 IL2 VD1 VD2 VS1 VS2 g1 g2
+   end_output
+   begin_output
+     filename=push_pull_2_2.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: ILm IS1 IS2 ID1 ID2
+   end_output
+end_solve
+end_cf

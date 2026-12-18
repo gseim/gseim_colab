@@ -1,0 +1,28 @@
+title: phasors
+
+begin_circuit
+   eelement name=Vs type=vsrc_ac p=A n=0 a=10
+   eelement name=C1 type=c       p=A n=C c=$C
+   eelement name=R1 type=r       p=C n=0 r=$R
+   eelement name=R2 type=r       p=A n=B r=$R
+   eelement name=C2 type=c       p=B n=0 c=$C
+
+   eelement name=vm1 type=voltmeter p=B n=C
+
+   ref_node=0
+   outvar:
++    V2_ac=v_ac_of_vm1
+end_circuit
+
+begin_solve
+   solve_type=ac
+   initial_sol=initialize
+   set_freq val=$frequency
+   begin_output
+      filename=phasor_8.dat
+      variables:
++       mag_of_V2_ac
++       phase_of_V2_ac
+   end_output
+end_solve
+end_cf

@@ -1,0 +1,49 @@
+title: VSI 1-phase (full bridge)
+begin_circuit
+   eelement name=VS type=vsrc_dc   p=A  n=0  vdc=$Vdc
+   eelement name=R  type=r         p=B  n=C  r=$R
+   eelement name=L  type=l         p=C  n=D  l=$L
+   eelement name=S1 type=igbt_1    p=A  n=B  r_on=0.1m r_off=10M x=g1
+   eelement name=D1 type=diode_r   n=A  p=B  r_on=0.1m r_off=10M
+   eelement name=S2 type=igbt_1    p=B  n=0  r_on=0.1m r_off=10M x=g2
+   eelement name=D2 type=diode_r   n=B  p=0  r_on=0.1m r_off=10M
+   eelement name=S3 type=igbt_1    p=A  n=D  r_on=0.1m r_off=10M x=g2
+   eelement name=D3 type=diode_r   n=A  p=D  r_on=0.1m r_off=10M
+   eelement name=S4 type=igbt_1    p=D  n=0  r_on=0.1m r_off=10M x=g1
+   eelement name=D4 type=diode_r   n=D  p=0  r_on=0.1m r_off=10M
+
+   xelement name=clock1 type=clock_1 y=g1 D=0.5 f_hz=$f_hz t0=0
++     delta1=1u delta2=1u
+   xelement name=clock2 type=clock_1 y=g2 D=0.5 f_hz=$f_hz t0=$Tby2
++     delta1=1u delta2=1u
+
+   eelement name=vm1 type=voltmeter p=B n=D
+   ref_node=0
+
+   outvar: v_out=v_of_vm1
+   outvar: IR=i_of_R
+   outvar: ISrc=i_of_VS
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: P_R=pwr_of_R
+end_circuit
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: ss_frequency=$f_hz
+   method: ss_period_mult_plot=2
+   method: t_start=0
+   method: delt=0.05m
+
+   begin_output
+     filename=VSI_1ph_10.dat
+     variables: v_out IR ISrc P_R g1 g2
+   end_output
+end_solve
+end_cf

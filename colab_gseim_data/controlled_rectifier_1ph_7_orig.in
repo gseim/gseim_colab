@@ -1,0 +1,54 @@
+title: controlled_rectifier_1ph_7
+
+begin_circuit
+   eelement name=VS1 type=vsrc_ac p=a n=0 a=311.1 f_hz=50 phi_deg=0
+   eelement name=VS2 type=vsrc_ac p=b n=0 a=311.1 f_hz=50 phi_deg=180
+
+   eelement name=L1 type=l p=a n=a1 l=$L
+   eelement name=L2 type=l p=b n=b1 l=$L
+
+   eelement name=R0 type=r p=c n=0  r=10M
+
+   eelement name=T1 type=thyristor anode=a1 cathode=c g_in=g1 r_on=1m r_off=10M
+   eelement name=T2 type=thyristor anode=b1 cathode=c g_in=g2 r_on=1m r_off=10M
+
+   xelement name=clock1 type=clock_thyr y=g1 dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=$alpha beta=0
+   xelement name=clock2 type=clock_thyr y=g2 dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=$alpha beta=180
+
+   eelement name=IS type=isrc_dc p=0 n=c idc=$Idc
+   ref_node=0
+   outvar:
++    v_s1=v_of_VS1
++    v_s2=v_of_VS2
++    v_o=nodev_of_c
++    IT1=i_of_T1
++    IT2=i_of_T2
++    g1=xvar_of_g1
++    g2=xvar_of_g2
+end_circuit
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+   method: ss_frequency=50
+   method: ss_period_mult_plot=2
+   method: delt=0.02m
+
+   begin_output
+     filename=controlled_rectifier_1ph_7.dat
+     variables: v_s1 v_s2 v_o IT1 IT2 g1 g2
+   end_output
+end_solve
+end_cf

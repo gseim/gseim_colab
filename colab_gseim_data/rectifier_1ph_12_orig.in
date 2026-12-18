@@ -1,0 +1,46 @@
+title: rectifier_1ph_12
+
+begin_circuit
+   eelement name=IS type=isrc_dc p=m n=p idc=10
+
+   eelement name=VSa type=vsrc_ac p=a1 n=a2 a=100 f_hz=50 phi_deg=90
+   eelement name=VSb type=vsrc_ac p=b1 n=b2 a=100 f_hz=50 phi_deg=0
+
+   eelement name=D1a type=diode_r p=a1 n=p  r_on=1m r_off=1M
+   eelement name=D2a type=diode_r p=a2 n=p  r_on=1m r_off=1M
+   eelement name=D3a type=diode_r p=p1 n=a1 r_on=1m r_off=1M
+   eelement name=D4a type=diode_r p=p1 n=a2 r_on=1m r_off=1M
+
+   eelement name=D1b type=diode_r p=b1 n=p1 r_on=1m r_off=1M
+   eelement name=D2b type=diode_r p=b2 n=p1 r_on=1m r_off=1M
+   eelement name=D3b type=diode_r p=m  n=b1 r_on=1m r_off=1M
+   eelement name=D4b type=diode_r p=m  n=b2 r_on=1m r_off=1M
+
+   eelement name=vm1 type=voltmeter p=p n=m
+
+   ref_node=m
+   outvar:
++    v_sa=v_of_VSa
++    v_sb=v_of_VSb
++    v_o=v_of_vm1
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=-1m
+   method: t_end=40m
+   method: delt=0.02m
+
+   begin_output
+     filename=rectifier_1ph_12.dat
+     control: out_tstart=0
+     variables: v_sa v_sb v_o
+   end_output
+end_solve
+end_cf

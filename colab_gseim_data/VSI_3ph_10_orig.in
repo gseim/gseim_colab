@@ -1,0 +1,87 @@
+title: VSI 3-phase
+begin_circuit
+   eelement name=VS  type=vsrc_dc p=p  n=m  vdc=$Vdc
+
+   eelement name=S1 type=igbt_1   p=p  n=a  r_on=0.1m r_off=10M x=g1
+   eelement name=D1 type=diode_r  n=p  p=a  r_on=0.1m r_off=10M
+   eelement name=S2 type=igbt_1   p=c  n=m  r_on=0.1m r_off=10M x=g2
+   eelement name=D2 type=diode_r  n=c  p=m  r_on=0.1m r_off=10M
+   eelement name=S3 type=igbt_1   p=p  n=b  r_on=0.1m r_off=10M x=g3
+   eelement name=D3 type=diode_r  n=p  p=b  r_on=0.1m r_off=10M
+   eelement name=S4 type=igbt_1   p=a  n=m  r_on=0.1m r_off=10M x=g4
+   eelement name=D4 type=diode_r  n=a  p=m  r_on=0.1m r_off=10M
+   eelement name=S5 type=igbt_1   p=p  n=c  r_on=0.1m r_off=10M x=g5
+   eelement name=D5 type=diode_r  n=p  p=c  r_on=0.1m r_off=10M
+   eelement name=S6 type=igbt_1   p=b  n=m  r_on=0.1m r_off=10M x=g6
+   eelement name=D6 type=diode_r  n=b  p=m  r_on=0.1m r_off=10M
+
+   eelement name=am_a type=ammeter  p=a n=a1
+   eelement name=am_b type=ammeter  p=b n=b1
+   eelement name=am_c type=ammeter  p=c n=c1
+
+   eelement name=Rab type=r  p=a1 n=b1 r=$R
+   eelement name=Rbc type=r  p=b1 n=c1 r=$R
+   eelement name=Rca type=r  p=c1 n=a1 r=$R
+
+   xelement name=cl1 type=clock_3ph y=g1 frequency=$f_clock
++     index1=1 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl2 type=clock_3ph y=g2 frequency=$f_clock
++     index1=2 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl3 type=clock_3ph y=g3 frequency=$f_clock
++     index1=3 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl4 type=clock_3ph y=g4 frequency=$f_clock
++     index1=4 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl5 type=clock_3ph y=g5 frequency=$f_clock
++     index1=5 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+   xelement name=cl6 type=clock_3ph y=g6 frequency=$f_clock
++     index1=6 D=0.5 dt=1u flag_frequency=1 flag_period=0 x_high=1
+
+   ref_node=m
+
+   outvar: v_ab=v_of_Rab
+   outvar: v_bc=v_of_Rbc
+   outvar: v_ca=v_of_Rca
+   outvar: IRab=i_of_Rab
+   outvar: IRbc=i_of_Rbc
+   outvar: IRca=i_of_Rca
+   outvar: i_a=i_of_am_a
+   outvar: i_b=i_of_am_b
+   outvar: i_c=i_of_am_c
+   outvar: IS=i_of_VS
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: g3=xvar_of_g3
+   outvar: g4=xvar_of_g4
+   outvar: g5=xvar_of_g5
+   outvar: g6=xvar_of_g6
+   outvar: IS1=i_of_S1
+   outvar: ID1=i_of_D1
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+   method: t_end=40m
+
+   method: delt=0.02m
+
+   begin_output
+     filename=VSI_3ph_10_1.dat
+     variables: g1 g2 g3 g4 g5 g6
+   end_output
+   begin_output
+     filename=VSI_3ph_10_2.dat
+     variables: v_ab v_bc v_ca
+   end_output
+   begin_output
+     filename=VSI_3ph_10_3.dat
+     variables: IS IRab IRbc IRca i_a i_b i_c IS1 ID1
+   end_output
+end_solve
+end_cf

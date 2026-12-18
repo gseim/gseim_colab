@@ -1,0 +1,70 @@
+title: phasors
+
+begin_circuit
+   eelement name=Vs type=vsrc_ac p=A1 n=0 a=100 f_hz=50 phi_deg=60 flag_cos=1
+   eelement name=Rs type=r       p=A1 n=A r=1u
+   eelement name=R  type=r       p=A  n=0 r=$R
+   eelement name=L  type=l       p=A  n=0 l=$L
+
+   ref_node=0
+   outvar:
++    Vs_ac=v_ac_of_Vs
++    S_Vs=S_of_Vs
++    S_R=S_of_R
++    S_L=S_of_L
++    IR_ac=i_ac_of_R
++    IL_ac=i_ac_of_L
++    Is_ac=i_ac_of_Vs
++    P_Vs=pwr_of_Vs
++    i_Vs=i_of_Vs
++    v_Vs=v_of_Vs
+end_circuit
+
+begin_solve
+   solve_type=ac
+   initial_sol=initialize
+   set_freq val=50
+   begin_output
+      filename=phasor_11_1.dat
+      variables:
++       mag_of_Vs_ac
++       phase_of_Vs_ac
++       mag_of_Is_ac
++       phase_of_Is_ac
++       mag_of_IR_ac
++       phase_of_IR_ac
++       mag_of_IL_ac
++       phase_of_IL_ac
+   end_output
+   begin_output
+      filename=phasor_11_2.dat
+      variables:
++       mag_of_S_Vs
++       phase_of_S_Vs
++       mag_of_S_R
++       phase_of_S_R
++       mag_of_S_L
++       phase_of_S_L
+   end_output
+end_solve
+
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: ss_frequency=50
+   method: ss_period_mult_plot=2
+   method: ss_ndiv=500
+   method: t_start=0
+
+   begin_output
+     filename=phasor_11_3.dat
+     variables: i_Vs v_Vs P_Vs
+   end_output
+end_solve
+end_cf

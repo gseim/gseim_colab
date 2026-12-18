@@ -1,0 +1,66 @@
+title: forward converter
+
+begin_circuit
+   eelement type=xfmr_level0_1ph
++    p_p=pp  p_n=pn  s_p=sp  s_n=0
++    p_turns=$N1 s_turns=$N2
+
+   eelement name=Lm type=l        p=pp  n=pn l=$Lm
+
+   eelement name=S1 type=switch_1 p=A   n=pp  r_on=1m r_off=10M x=g1
+   eelement name=S2 type=switch_1 p=pn  n=0   r_on=1m r_off=10M x=g1
+   eelement name=D1 type=diode_r  p=pn  n=A   r_on=1m r_off=10M
+   eelement name=D2 type=diode_r  p=0   n=pp  r_on=1m r_off=10M
+
+   eelement name=D3 type=diode_r  p=sp  n=B   r_on=1m r_off=10M
+   eelement name=L  type=l        p=B   n=C   l=$L
+   eelement name=C  type=c        p=C   n=0   c=$C
+   eelement name=R  type=r        p=C   n=0   r=$R
+   eelement name=D4 type=diode_r  p=0   n=B   r_on=1m r_off=10M
+
+   xelement name=ramp1 type=pwl20 y=r n=2
++    t1=0
++    t2=100u
++    v1=0
++    v2=$Vdc
+
+   eelement name=Vs type=vsrc_x p=A n=0 x_in=r
+
+   xelement type=clock_1 y=g1 D=0.4 f_hz=20e3 delta1=0.01u delta2=0.01u
+
+   ref_node=0
+   outvar: g1=xvar_of_g1
+   outvar: IL=i_of_L
+   outvar: ILm=i_of_Lm
+   outvar: IS1=i_of_S1
+   outvar: IS2=i_of_S2
+   outvar: ID1=i_of_D1
+   outvar: ID2=i_of_D2
+   outvar: ID3=i_of_D3
+   outvar: ID4=i_of_D4
+   outvar: IVs=i_of_Vs
+   outvar: v_in=v_of_Vs
+   outvar: v_out=v_of_R
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+   method: nr_spice_reltol=1.0e-3
+
+   method: write_iter_n=10000
+   method: t_start=0
+   method: t_end=$Tend
+   method: delt=0.2u
+   begin_output
+     filename=forward_3.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: g1 IL ILm ID1 ID2 IVs v_out IS1 IS2
+   end_output
+end_solve
+end_cf

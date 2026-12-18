@@ -1,0 +1,51 @@
+title: CSI 1-phase
+begin_circuit
+   eelement name=IS  type=isrc_dc   p=P  n=M  idc=$Idc
+   eelement name=S1  type=igbt_1    p=P  n=A1 r_on=0.1m r_off=10M x=g1
+   eelement name=D1  type=diode_r   p=A1 n=A  r_on=0.1m r_off=10M
+   eelement name=S2  type=igbt_1    p=A  n=A2 r_on=0.1m r_off=10M x=g2
+   eelement name=D2  type=diode_r   p=A2 n=M  r_on=0.1m r_off=10M
+   eelement name=S3  type=igbt_1    p=P  n=B1 r_on=0.1m r_off=10M x=g2
+   eelement name=D3  type=diode_r   p=B1 n=B  r_on=0.1m r_off=10M
+   eelement name=S4  type=igbt_1    p=B  n=B2 r_on=0.1m r_off=10M x=g1
+   eelement name=D4  type=diode_r   p=B2 n=M  r_on=0.1m r_off=10M
+   eelement name=am1 type=ammeter   p=A  n=A3
+   eelement name=R   type=r         p=A3 n=B  r=$R
+   eelement name=C   type=c         p=A3 n=B  c=$C
+
+   xelement name=clock1 type=clock_1 y=g1 D=0.5 f_hz=$f_hz t0=0
++     delta1=1u delta2=1u
+   xelement name=clock2 type=clock_1 y=g2 D=0.5 f_hz=$f_hz t0=$Tby2
++     delta1=1u delta2=1u
+
+   ref_node=M
+
+   outvar: v_out=v_of_R
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: IS1=i_of_S1
+   outvar: IS2=i_of_S2
+   outvar: IS3=i_of_S3
+   outvar: IS4=i_of_S4
+   outvar: Iload=i_of_am1
+end_circuit
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: ss_frequency=$f_hz
+   method: ss_period_mult_plot=2
+   method: ss_ndiv=500
+   method: t_start=0
+
+   begin_output
+     filename=CSI_1ph_1.dat
+     variables: v_out g1 g2 IS1 IS2 IS3 IS4 Iload
+   end_output
+end_solve
+end_cf

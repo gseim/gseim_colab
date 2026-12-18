@@ -1,0 +1,168 @@
+title: solar module I-V
+
+begin_circuit
+  eelement name=m1 type=solar_module_2 p=p n=p1
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m2 type=solar_module_2 p=p1 n=p2
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m3 type=solar_module_2 p=p2 n=p3
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m4 type=solar_module_2 p=p3 n=p4
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m5 type=solar_module_2 p=p4 n=p5
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m6 type=solar_module_2 p=p5 n=p6
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m7 type=solar_module_2 p=p6 n=p7
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m8 type=solar_module_2 p=p7 n=p8
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m9 type=solar_module_2 p=p8 n=p9
++   g_rad=$g_rad_1
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=m10 type=solar_module_2 p=p9 n=n
++   g_rad=$g_rad_2
++   t_C=$t_C
++   Nc=$Nc
++   Voc_ref=$Voc_ref
++   Isc_ref=$Isc_ref
++   Vm_ref=$Vm_ref
++   Im_ref=$Im_ref
++   coef_Isc=$coef_Isc
++   coef_Voc=$coef_Voc
++   cur_max=100
+
+  eelement name=D1  type=diode_r p=p1 n=p  r_on=1u r_off=100M
+  eelement name=D2  type=diode_r p=p2 n=p1 r_on=1u r_off=100M
+  eelement name=D3  type=diode_r p=p3 n=p2 r_on=1u r_off=100M
+  eelement name=D4  type=diode_r p=p4 n=p3 r_on=1u r_off=100M
+  eelement name=D5  type=diode_r p=p5 n=p4 r_on=1u r_off=100M
+  eelement name=D6  type=diode_r p=p6 n=p5 r_on=1u r_off=100M
+  eelement name=D7  type=diode_r p=p7 n=p6 r_on=1u r_off=100M
+  eelement name=D8  type=diode_r p=p8 n=p7 r_on=1u r_off=100M
+  eelement name=D9  type=diode_r p=p9 n=p8 r_on=1u r_off=100M
+  eelement name=D10 type=diode_r p=n  n=p9 r_on=1u r_off=100M
+
+  eelement name=R1 type=r p=p n=n r=10
+
+  ref_node=n
+  outvar:
++    R1=r_of_R1
++    v_p=nodev_of_p
++    i1=i_of_m1
++    i10=i_of_m10
++    p1=p_of_m1
++    p10=p_of_m10
++    ID1=i_of_D1
++    ID10=i_of_D10
++    P_R1=pwr_of_R1
+
+end_circuit
+
+begin_solve
+   solve_type=dc
+   initial_sol=initialize
+   method: nr_check_spice=yes
+   method: nr_check_rhs2=yes
+   method: nr_eps_rhs=1e-12
+
+   method: vary_parm_init_always=no
+
+   vary_parm r_of_R1 from 1m to 10k n_points=2000 type=log
+
+   begin_output
+     filename=solar_6.dat
+     variables: R1 v_p i1 i10 p1 p10 ID1 ID10 P_R1
+   end_output
+end_solve
+
+end_cf

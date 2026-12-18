@@ -1,0 +1,50 @@
+title: controlled_rectifier_1ph_1
+
+begin_circuit
+   eelement name=VS type=vsrc_ac p=a n=b a=100 f_hz=50 phi_deg=0
+
+   eelement name=D1 type=diode_r p=a n=p r_on=1m r_off=1M
+   eelement name=D2 type=diode_r p=b n=p r_on=1m r_off=1M
+   eelement name=D4 type=diode_r p=m n=b r_on=1m r_off=1M
+
+   eelement name=T3 type=thyristor anode=m cathode=a g_in=g3
++     r_on=1m r_off=10M
+
+   xelement name=clock3 type=clock_thyr y=g3a dt=1u
++     flag_frequency=1 flag_period=0 frequency=50
++     flag_tw_degrees=1 tw_deg=10
++     alpha=30 beta=180
+   xelement type=pulse10 y=g3b y_low=0 y_high=1 i0=1
++     n1=1 t1=40m t_rise=1u t_fall=1u
+   xelement type=and_2 x1=g3a x2=g3b y=g3
+
+   eelement name=IS  type=isrc_dc   p=m n=p idc=10
+   ref_node=m
+   outvar:
++    v_s=v_of_VS
++    v_o=nodev_of_p
++    ID1=i_of_D1
++    ID2=i_of_D2
++    IT3=i_of_T3
++    ID4=i_of_D4
++    g3=xvar_of_g3
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+   method: t_end=80m
+   method: delt=0.02m
+
+   begin_output
+     filename=controlled_rectifier_1ph_1.dat
+     variables: v_s v_o g3 ID1 ID2 IT3 ID4
+   end_output
+end_solve
+end_cf

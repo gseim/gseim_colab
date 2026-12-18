@@ -1,0 +1,80 @@
+title: push-pull converter
+
+begin_circuit
+   xelement name=ramp1 type=pwl20 y=r n=2
++    t1=0
++    t2=100u
++    v1=0
++    v2=$Vdc
+
+   eelement name=Vs  type=vsrc_x   p=A  n=0   x_in=r
+
+   eelement name=S1  type=switch_1 p=B  n=0   x=g1 r_on=1m r_off=10M v_on=0.0
+   eelement name=S2  type=switch_1 p=C  n=0   x=g2 r_on=1m r_off=10M v_on=0.0
+
+   eelement name=Lm1 type=l        p=B  n=A   l=5m
+   eelement name=Lm2 type=l        p=A  n=C   l=5m
+
+   eelement type=xfmr_level0_1ph_2_2
++    p1_p=B  p1_n=A  p2_p=A  p2_n=C
++    s1_p=D  s1_n=0  s2_p=0  s2_n=E
++    p1_turns=1 p2_turns=1 s1_turns=$n s2_turns=$n
+
+   eelement name=D1  type=diode_r p=D  n=F  r_on=1m r_off=10M v_on=0.0
+   eelement name=D2  type=diode_r p=E  n=F  r_on=1m r_off=10M v_on=0.0
+
+   eelement name=L   type=l       p=F  n=G  l=$L
+   eelement name=R   type=r       p=G  n=0  r=$R
+   eelement name=C   type=c       p=G  n=0  c=$C
+
+   xelement type=clock y=g1
++    T1=4u T2=16u L1=1 L2=0 t0=0
++    delta1=0.02u delta2=0.02u
+   xelement type=clock y=g2
++    T1=4u T2=16u L1=1 L2=0 t0=10u
++    delta1=0.02u delta2=0.02u
+
+   ref_node=0
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: IL=i_of_L
+   outvar: ILm1=i_of_Lm1
+   outvar: ILm2=i_of_Lm2
+   outvar: ID1=i_of_D1
+   outvar: ID2=i_of_D2
+   outvar: VD1=v_of_D1
+   outvar: VD2=v_of_D2
+   outvar: IS1=i_of_S1
+   outvar: IS2=i_of_S2
+   outvar: VS1=v_of_S1
+   outvar: VS2=v_of_S2
+   outvar: v_out=v_of_R
+end_circuit
+
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+   method: nr_check_spice=yes
+   method: write_iter_n=10000
+
+   method: t_start=0
+   method: t_end=$Tend
+
+   method: delt=0.2u
+   method: delt_max=0.5u
+
+   begin_output
+     filename=push_pull_1_1.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: v_out IL VD1 VD2 VS1 VS2 g1 g2
+   end_output
+   begin_output
+     filename=push_pull_1_2.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: ILm1 ILm2 IS1 IS2 ID1 ID2
+   end_output
+end_solve
+end_cf

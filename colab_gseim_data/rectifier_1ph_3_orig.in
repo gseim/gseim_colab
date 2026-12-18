@@ -1,0 +1,37 @@
+title: rectifier_1ph_3
+
+begin_circuit
+   eelement name=VS type=vsrc_ac p=a n=0 a=100 f_hz=50 phi_deg=90
+
+   eelement name=D  type=diode_r p=a n=b r_on=1m r_off=1M
+   eelement name=C  type=c       p=b n=0 c=$C
+   eelement name=IS type=isrc_dc p=0 n=b idc=$I0
+
+   ref_node=0
+   outvar:
++    v_s=v_of_VS
++    v_c=v_of_C
++    ID=i_of_D
+end_circuit
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+
+   method: ss_frequency=50
+   method: ss_period_mult_plot=2
+
+   method: delt=0.02m
+
+   begin_output
+     filename=rectifier_1ph_3.dat
+     variables: v_s v_c ID
+   end_output
+end_solve
+end_cf

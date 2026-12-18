@@ -1,0 +1,41 @@
+title: rectifier_1ph_13
+
+begin_circuit
+   eelement name=VS1 type=vsrc_ac p=a n=0 a=100 f_hz=50 phi_deg=90
+   eelement name=VS2 type=vsrc_ac p=c n=0 a=100 f_hz=50 phi_deg=270
+
+   eelement name=D1 type=diode_r p=a n=b r_on=1m r_off=1M
+   eelement name=D2 type=diode_r p=c n=b r_on=1m r_off=1M
+   eelement name=R  type=r       p=b n=0 r=$R
+
+   ref_node=0
+   outvar:
++    V_S1=v_of_VS1
++    V_S2=v_of_VS2
++    I_S1=i_of_VS1
++    I_S2=i_of_VS2
++    P_S1=pwr_of_VS1
++    P_S2=pwr_of_VS2
++    v_b=nodev_of_b
++    I_R=i_of_R
++    P_R=pwr_of_R
+end_circuit
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+   method: t_end=40m
+   method: delt=0.02m
+
+   begin_output
+     filename=rectifier_1ph_13.dat
+     variables: V_S1 V_S2 I_S1 I_S2 P_S1 P_S2 v_b I_R P_R
+   end_output
+end_solve
+end_cf

@@ -1,0 +1,51 @@
+title: time constant
+
+begin_circuit
+   eelement name=Vs  type=vsrc_dc  p=A n=0 vdc=30
+   eelement name=R1  type=r        p=A n=B r=30
+   eelement name=R2  type=r        p=B n=0 r=30
+   eelement name=R3  type=r        p=A n=C r=10
+   eelement name=L   type=l        p=C n=0 l=$L
+
+   eelement name=S   type=switch_1 p=B n=C r_on=1u r_off=10M x=g1
+   xelement name=pwl type=pwl20 y=g1
++    n=2 
++    t1=0.0
++    t2=10u
++    v1=1
++    v2=0
+
+   ref_node=0
+   outvar:
++    IR1=i_of_R1
++    IR2=i_of_R2
++    IR3=i_of_R3
++    IL=i_of_L
++    VL=v_of_L
+end_circuit
+
+begin_solve
+   solve_type=dc
+   initial_sol=initialize
+   method: t_dc=-1u
+   method: nr_check_spice=yes
+   begin_output
+      filename=time_constant_5_1.dat
+      variables: IR1 IR2 IR3 IL VL
+   end_output
+end_solve
+
+begin_solve
+   solve_type=trns
+   initial_sol=previous
+   method: algorithm_trns=trz
+   method: t_start=0
+   method: t_end=400m
+   method: delt=0.1m
+   method: nr_check_spice=yes
+   begin_output
+      filename=time_constant_5_2.dat
+      variables: IR1 IR2 IR3 IL VL
+   end_output
+end_solve
+end_cf

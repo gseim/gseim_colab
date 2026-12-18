@@ -1,0 +1,53 @@
+title: bidirectional voltage source converter
+begin_circuit
+   eelement name=VS1 type=vsrc_dc  p=A1 n=0  vdc=$Vdc
+   eelement name=VS2 type=vsrc_dc  p=0  n=A2 vdc=$Vdc
+   eelement name=L   type=l        p=B  n=C  l=$L
+   eelement name=VS3 type=vsrc_ac  p=C  n=0  f_hz=50 a=325.3 phi_deg=0
+
+   eelement name=S1  type=igbt_1   p=A1 n=B  r_on=0.1m r_off=10M x=g1
+   eelement name=D1  type=diode_r  n=A1 p=B  r_on=0.1m r_off=10M
+   eelement name=S2  type=igbt_1   p=B  n=A2 r_on=0.1m r_off=10M x=g2
+   eelement name=D2  type=diode_r  n=B  p=A2 r_on=0.1m r_off=10M
+
+   xelement name=tri type=triangle_2 y=t frequency=$f_carrier
++     L1=-1 L2=1 t0=0 flag_frequency=1 flag_period=0
+   xelement name=sin type=src_ac y=s f_hz=50 a=$M phi_deg=$phi
+
+   xelement name=cmpr type=cmpr_2_2 y_low=0 y_high=1 x1=s x2=t y1=g1 y2=g2
++     delt_min=$dt_min delt_nrml=$dt_nrml
+
+   ref_node=0
+
+   outvar: g1=xvar_of_g1
+   outvar: g2=xvar_of_g2
+   outvar: i_VS1=i_of_VS1
+   outvar: v_VS3=v_of_VS3
+   outvar: i_VS3=i_of_VS3
+   outvar: s=xvar_of_s
+   outvar: t=xvar_of_t
+end_circuit
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: ss_frequency=50
+   method: ss_period_mult_plot=2
+   method: t_start=0
+   method: write_iter_n=10000
+
+   method: delt=$dt_nrml
+   method: delt_min=$dt_min
+
+   begin_output
+     filename=VSC_bi_9.dat
+     control: out_tstart=0
+     variables: g1 g2 i_VS1 v_VS3 i_VS3 s t
+   end_output
+end_solve
+end_cf

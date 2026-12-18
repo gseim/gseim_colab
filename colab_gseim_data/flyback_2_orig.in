@@ -1,0 +1,44 @@
+title: flyback converter
+
+begin_circuit
+   eelement name=Vs type=vsrc_dc  p=A  n=A1  vdc=$Vdc
+   eelement name=S  type=switch_1 p=0  n=A1  x=g1
+
+   eelement type=xfmr_level0_1ph  p_p=A s_p=sp p_n=0 s_n=0
++    p_turns=$N1 s_turns=$N2
+
+   eelement name=L1 type=l       p=A  n=0  l=$L1
+   eelement name=L2 type=l       p=0  n=sp l=$L2
+
+   eelement name=D  type=diode_r p=0  n=B  r_on=1m r_off=10M
+   eelement name=R  type=r       p=B  n=sp r=$R
+   eelement name=C  type=c       p=B  n=sp c=$C
+
+   xelement type=clock_1 y=g1 f_hz=$f_hz D=$D delta1=0.02u delta2=0.02u
+
+   ref_node=0
+   outvar: ID=i_of_D
+   outvar: IS=i_of_S
+   outvar: IC=i_of_C
+   outvar: IL1=i_of_L1
+   outvar: IL2=i_of_L2
+   outvar: v_out=v_of_C
+end_circuit
+
+begin_solve
+   solve_type=trns
+   initial_sol=initialize
+   method: algorithm_trns=trz
+   method: nr_check_spice=yes
+   method: t_start=0
+   method: t_end=20m
+   method: delt=0.5e-6
+   method: write_iter_n=10000
+   begin_output
+     filename=flyback_2.dat
+     control: out_tstart=$T1
+     control: out_tend=$Tend
+     variables: ID IS IC IL1 IL2 v_out
+   end_output
+end_solve
+end_cf

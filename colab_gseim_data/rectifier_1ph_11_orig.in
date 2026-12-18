@@ -1,0 +1,45 @@
+title: rectifier_1ph_11
+
+begin_circuit
+   eelement name=VS type=vsrc_ac p=p n=m  a=311.1 f_hz=50 phi_deg=90
+   eelement name=L  type=l       p=p n=p1 l=$L
+
+   eelement name=D1 type=diode_r p=p1 n=a  r_on=1m r_off=1M
+   eelement name=D2 type=diode_r p=b  n=p1 r_on=1m r_off=1M
+   eelement name=D3 type=diode_r p=m  n=a  r_on=1m r_off=1M
+   eelement name=D4 type=diode_r p=b  n=m  r_on=1m r_off=1M
+
+   eelement name=IS  type=isrc_dc   p=b n=a idc=$Idc
+   eelement name=vm1 type=voltmeter p=a n=b
+   ref_node=m
+   outvar:
++    v_s=v_of_VS
++    v_o=v_of_vm1
++    ID1=i_of_D1
++    ID2=i_of_D2
++    ID3=i_of_D3
++    ID4=i_of_D4
++    IL=i_of_L
+end_circuit
+begin_solve
+   solve_type=sss
+   initial_sol=initialize
+   method: algorithm_trns=backward_euler
+
+   method: nr_check_spice=yes
+   method: nr_spice_abstol=1.0e-6
+   method: nr_spice_vntol=1.0e-3
+
+   method: t_start=0
+
+   method: ss_frequency=50
+   method: ss_period_mult_plot=2
+
+   method: delt=0.02m
+
+   begin_output
+     filename=rectifier_1ph_11.dat
+     variables: v_s v_o ID1 ID2 ID3 ID4 IL
+   end_output
+end_solve
+end_cf
